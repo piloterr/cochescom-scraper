@@ -15,7 +15,7 @@ import (
 
 func main() {
 	params := url.Values{}
-	params.Set("query", "https://www.coches.com/coches-segunda-mano/ocasion-renault-megane-115-15dci-blue-business-85kw.htm?id=hs26Sn7GJHBf")
+	params.Set("query", "https://www.coches.com/coches-segunda-mano/ocasion-audi-q2-150-35-tfsi-advanced-s-tronic-110kw.htm?id=FBxQt4d2gxD-")
 
 	req, _ := http.NewRequest("GET", "https://api.piloterr.com/v2/cochescom/ad?"+params.Encode(), nil)
 	req.Header.Set("x-api-key", os.Getenv("PILOTERR_API_KEY"))

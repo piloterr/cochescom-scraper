@@ -1,22 +1,22 @@
 <p align="center">
-  <a href="https://www.piloterr.com"><img src="images/banner.png" alt="Coches.com Scraper API by Piloterr – scrape Coches.com data as JSON" width="100%"></a>
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=cochescom-scraper"><img src="images/banner.png" alt="Coches.com Scraper API by Piloterr – scrape Coches.com data as JSON" width="100%"></a>
 </p>
 
 # Coches.com Scraper API
 
-[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=cochescom-scraper) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 The **Piloterr Coches.com Scraper API** lets you extract public data from Coches.com as **clean, structured JSON** — no proxies, headless browsers or HTML parsing to maintain. Endpoints available in production:
 
-- **Coches.com Ad API** — Read one Coches.com used-car ad, with price, year, mileage, fuel, and the description.
-- **Coches.com Search API** — Search Coches.com used cars in Spain by make or listing URL, with price, year, mileage, and location.
+- **Coches.com Ad API** — Get one used car from a Coches.com ad URL: price, year, mileage, fuel, power, seller, description and photos, for price tracking.
+- **Coches.com Search API** — Search used cars on Coches.com by make or listing URL and get price, year, mileage, fuel, power, province and dealer for each ad.
 
 Use it for listing monitoring, price benchmarks, stock sourcing or market analytics on second-hand and vehicle marketplaces.
 
 | Endpoint | Path | Credits | What you get |
 |---|---|---|---|
-| [Coches.com Ad API](#cochescom-ad-api) | `/v2/cochescom/ad` | 200 | Read one Coches.com used-car ad, with price, year, mileage, fuel, and the description. |
-| [Coches.com Search API](#cochescom-search-api) | `/v2/cochescom/search` | 200 | Search Coches.com used cars in Spain by make or listing URL, with price, year, mileage, and location. |
+| [Coches.com Ad API](#cochescom-ad-api) | `/v2/cochescom/ad` | 200 | Get one used car from a Coches.com ad URL |
+| [Coches.com Search API](#cochescom-search-api) | `/v2/cochescom/search` | 200 | Search used cars on Coches.com by make or listing URL and get price, year, mileage, fuel, power, province and dealer for each ad. |
 
 ## Table of contents
 
@@ -33,7 +33,7 @@ Use it for listing monitoring, price benchmarks, stock sourcing or market analyt
 
 ## How it works
 
-1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com).
+1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=cochescom-scraper).
 2. **Send a `GET` (or `POST`) request** to `https://api.piloterr.com/v2/...` with the header `x-api-key: YOUR_API_KEY`.
 3. **Receive structured JSON** — Piloterr handles rendering, proxies, retries and parsing.
 
@@ -47,7 +47,7 @@ pip install requests        # Python
 
 ## Coches.com Ad API
 
-Read one Coches.com used-car ad, with price, year, mileage, fuel, and the description.
+Get one used car from a Coches.com ad URL: price, year, mileage, fuel, power, seller, description and photos, for price tracking.
 
 `GET | POST https://api.piloterr.com/v2/cochescom/ad` · **200 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -55,7 +55,7 @@ Read one Coches.com used-car ad, with price, year, mileage, fuel, and the descri
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `query` | string | ✅ | Coches.com ad URL. |
+| `query` | string | ✅ | URL of a car ad on coches.com, with an id parameter or in the ocasion-....htm form, such as a url value returned by Coches.com Search. |
 
 ### Python example
 
@@ -68,7 +68,7 @@ response = requests.get(
     "https://api.piloterr.com/v2/cochescom/ad",
     headers={"x-api-key": os.environ["PILOTERR_API_KEY"]},
     params={
-        "query": "https://www.coches.com/coches-segunda-mano/ocasion-renault-megane-115-15dci-blue-business-85kw.htm?id=hs26Sn7GJHBf",
+        "query": "https://www.coches.com/coches-segunda-mano/ocasion-audi-q2-150-35-tfsi-advanced-s-tronic-110kw.htm?id=FBxQt4d2gxD-",
     },
     timeout=120,
 )
@@ -94,6 +94,7 @@ type CochesComAd = {
   model?: string;
   price?: number;
   seats?: number;
+  images?: string[];
   version?: string;
   currency?: string;
   location?: string;
@@ -106,12 +107,11 @@ type CochesComAd = {
   seller_type?: string;
   transmission?: string;
   pollution_tag?: string;
-  price_display?: string;
   [key: string]: unknown;
 };
 
 const params = new URLSearchParams({
-  "query": "https://www.coches.com/coches-segunda-mano/ocasion-renault-megane-115-15dci-blue-business-85kw.htm?id=hs26Sn7GJHBf",
+  "query": "https://www.coches.com/coches-segunda-mano/ocasion-audi-q2-150-35-tfsi-advanced-s-tronic-110kw.htm?id=FBxQt4d2gxD-",
 });
 
 const response = await fetch(`https://api.piloterr.com/v2/cochescom/ad?${params}`, {
@@ -132,7 +132,7 @@ POST https://api.piloterr.com/v2/cochescom/ad
 x-api-key: YOUR_API_KEY
 Content-Type: application/json
 
-{"query": "https://www.coches.com/coches-segunda-mano/ocasion-renault-megane-115-15dci-blue-business-85kw.htm?id=hs26Sn7GJHBf"}
+{"query": "https://www.coches.com/coches-segunda-mano/ocasion-audi-q2-150-35-tfsi-advanced-s-tronic-110kw.htm?id=FBxQt4d2gxD-"}
 ```
 </details>
 
@@ -142,31 +142,34 @@ Example response from the API reference, abridged — real values depend on the 
 
 ```json
 {
-  "id": "hs26Sn7GJHBf",
-  "url": "https://www.coches.com/coches-segunda-mano/ocasion-renault-megane-115-15dci-blue-business-85kw.htm?id=hs26Sn7GJHBf",
-  "fuel": "Diésel",
-  "make": "RENAULT",
-  "name": "RENAULT Mégane Intens Blue dCi 85 kW (115CV)",
-  "year": 2022,
+  "id": "FBxQt4d2gxD-",
+  "url": "https://www.coches.com/coches-segunda-mano/ocasion-audi-q2-150-35-tfsi-advanced-s-tronic-110kw.htm?id=FBxQt4d2gxD-",
+  "fuel": "Gasolina",
+  "make": "AUDI",
+  "name": "AUDI Q2 Advanced 35 TFSI 110 kW (150 CV) S tronic",
+  "year": 2023,
   "color": "negro",
   "doors": 5,
-  "image": "https://images.coches.com/_ccom_/43788c9f-489c-4ad8-b1e7-ca395456e4fc/4a9aebfb-7283-4d11-952b-f1d4f2f82170.jpg",
-  "model": "Mégane",
-  "price": 10990,
+  "image": "https://images.coches.com/_ccom_/2ce18011-6a6a-4d81-bbfa-2868d95e5b33/8e2dc2af-8322-462f-9710-576ffea52963.jpg",
+  "model": "Q2",
+  "price": 20900,
   "seats": 5,
-  "version": "1.5dCi Blue Business 85kW",
+  "images": [
+    "https://images.coches.com/_ccom_/2ce18011-6a6a-4d81-bbfa-2868d95e5b33/8e2dc2af-8322-462f-9710-576ffea52963.jpg",
+    "https://images.coches.com/_ccom_/2ce18011-6a6a-4d81-bbfa-2868d95e5b33/3efa3ca6-ba1f-4663-ad7a-959603f41341.jpg"
+  ],
+  "version": "35 TFSI Advanced S tronic 110kW",
   "currency": "EUR",
-  "location": "Huelva",
-  "power_cv": 115,
-  "body_type": "Mediano",
-  "posted_at": "2026-01-29",
-  "mileage_km": 83454,
-  "description": "Además, del 16 al 19 de diciembre, +10.000 vehículos en liquidación.",
+  "location": "Madrid",
+  "power_cv": 150,
+  "body_type": "Todoterreno",
+  "posted_at": "2026-12-04",
+  "mileage_km": 55401,
+  "description": "LLEGA LA LIQUIDACION TOTAL FIN DE AÑO DE OCASIONPLUS.\nLOS MEJORES PRECIOS DEL AÑO, ¡AHORA!\nSOLO HASTA FIN DE AÑO\n\nOCASIONPLUS - 20.000 CO…",
   "seller_name": "example",
   "seller_type": "authorized",
-  "transmission": "Manual",
-  "pollution_tag": "C",
-  "price_display": "10.990 €"
+  "transmission": "Automática",
+  "pollution_tag": "C"
 }
 ```
 
@@ -174,35 +177,35 @@ Example response from the API reference, abridged — real values depend on the 
 
 | Field | Type | Description |
 |---|---|---|
-| `id` | string |  |
-| `url` | string |  |
-| `fuel` | string |  |
-| `make` | string |  |
-| `name` | string |  |
-| `year` | integer |  |
-| `color` | string |  |
-| `doors` | integer |  |
-| `image` | string |  |
-| `model` | string |  |
-| `price` | integer |  |
-| `seats` | integer |  |
-| `version` | string |  |
-| `currency` | string |  |
-| `location` | string |  |
-| `power_cv` | integer |  |
-| `body_type` | string |  |
-| `posted_at` | string |  |
-| `mileage_km` | integer |  |
-| `description` | string |  |
-| `seller_name` | string |  |
-| `seller_type` | string |  |
-| `transmission` | string |  |
-| `pollution_tag` | string |  |
-| `price_display` | string |  |
+| `id` | string | Identifier of the ad on Coches.com. |
+| `url` | string | URL of the ad that was read. |
+| `fuel` | string | Fuel type, in Spanish. |
+| `make` | string | Car make. |
+| `name` | string | Make, model and version in one label. |
+| `year` | integer | Registration year. |
+| `color` | string | Body colour, in Spanish. |
+| `doors` | integer | Number of doors. |
+| `image` | string | URL of the main photo. |
+| `model` | string | Car model. |
+| `price` | integer | Cash price in euros. |
+| `seats` | integer | Number of seats. |
+| `images` | string[] | URLs of the photos. |
+| `version` | string | Version or trim of the model. |
+| `currency` | string | Currency of the prices, EUR. |
+| `location` | string | Spanish province of the car. |
+| `power_cv` | integer | Engine power in CV (metric horsepower). |
+| `body_type` | string | Body style, in Spanish. |
+| `posted_at` | string | Date the ad was created, YYYY-MM-DD. |
+| `mileage_km` | integer | Mileage in kilometres. |
+| `description` | string | Free text of the ad, with line breaks. |
+| `seller_name` | string | Name of the dealer. |
+| `seller_type` | string | Dealer category given by the site, such as authorized. |
+| `transmission` | string | Gearbox type, in Spanish. |
+| `pollution_tag` | string | Spanish environmental label, such as C. |
 
 ## Coches.com Search API
 
-Search Coches.com used cars in Spain by make or listing URL, with price, year, mileage, and location.
+Search used cars on Coches.com by make or listing URL and get price, year, mileage, fuel, power, province and dealer for each ad.
 
 `GET | POST https://api.piloterr.com/v2/cochescom/search` · **200 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -210,7 +213,7 @@ Search Coches.com used cars in Spain by make or listing URL, with price, year, m
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `query` | string | ✅ | Make keyword or a Coches.com listing URL. |
+| `query` | string | ✅ | A make, or a make and model, or the URL of a used-car listing page on coches.com. Up to 500 characters. |
 
 ### Python example
 
@@ -257,15 +260,15 @@ type CochesComSearch = {
     seller_type?: string;
     transmission?: string;
     price_display?: string;
-    financing_price?: number;
+    financing_price?: unknown;
     mileage_display?: string;
-    financing_price_display?: string;
+    financing_price_display?: unknown;
   }[];
   pagination?: {
     next?: string;
     page?: number;
     per_page?: number;
-    total_pages?: unknown;
+    total_pages?: number;
     total_results?: number;
   };
 };
@@ -304,36 +307,60 @@ Example response from the API reference, abridged — real values depend on the 
 {
   "results": [
     {
-      "id": "hs26Sn7GJHBf",
-      "url": "https://www.coches.com/coches-segunda-mano/ocasion-renault-megane-115-15dci-blue-business-85kw.htm?id=hs26Sn7GJHBf",
+      "id": "f4k551ooyfnV",
+      "url": "https://www.coches.com/coches-segunda-mano/ocasion-bmw-serie-2-150-218da-active-tourer.htm?id=f4k551ooyfnV",
       "fuel": "Diésel",
-      "make": "RENAULT",
-      "name": "RENAULT Mégane Intens Blue dCi 85 kW (115CV)",
-      "year": 2022,
-      "color": "negro",
-      "image": "https://images.coches.com/_ccom_/43788c9f-489c-4ad8-b1e7-ca395456e4fc/4a9aebfb-7283-4d11-952b-f1d4f2f82170.jpg",
-      "model": "Mégane",
-      "price": 10990,
-      "version": "1.5dCi Blue Business 85kW",
+      "make": "BMW",
+      "name": "BMW Serie 2 218dA Active Tourer",
+      "year": 2023,
+      "color": "gris",
+      "image": "https://images.coches.com/_ccom_/ed36d837-af08-407e-8a02-354751162286/12832681-32df-4239-b976-0811797b1dac.jpg",
+      "model": "Serie 2",
+      "price": 20900,
+      "version": "218dA Active Tourer",
       "currency": "EUR",
-      "location": "Huelva",
-      "power_cv": 115,
-      "mileage_km": 83454,
+      "location": "Palmas, Las",
+      "power_cv": 150,
+      "mileage_km": 43000,
+      "seller_name": "example",
+      "seller_type": "authorized",
+      "transmission": "Automática",
+      "price_display": "20.900 €",
+      "financing_price": null,
+      "mileage_display": "43.000 km",
+      "financing_price_display": null
+    },
+    {
+      "id": "2LcciPIEAGPA",
+      "url": "https://www.coches.com/coches-segunda-mano/ocasion-bmw-serie-1-136-118i.htm?id=2LcciPIEAGPA",
+      "fuel": "Gasolina",
+      "make": "BMW",
+      "name": "BMW Serie 1 118i",
+      "year": 2023,
+      "color": "blanco",
+      "image": "https://images.coches.com/_ccom_/53f5590d-b73d-454c-9a23-d9a91113ad6b/95cf5fa0-579f-408d-8ba8-161ffe7bee01.jpg",
+      "model": "Serie 1",
+      "price": 19900,
+      "version": "118i",
+      "currency": "EUR",
+      "location": "Palmas, Las",
+      "power_cv": 136,
+      "mileage_km": 19000,
       "seller_name": "example",
       "seller_type": "authorized",
       "transmission": "Manual",
-      "price_display": "10.990 €",
-      "financing_price": 9990,
-      "mileage_display": "83.454 km",
-      "financing_price_display": "9.990 €"
+      "price_display": "19.900 €",
+      "financing_price": null,
+      "mileage_display": "19.000 km",
+      "financing_price_display": null
     }
   ],
   "pagination": {
-    "next": "https://www.coches.com/coches-segunda-mano/renault.htm?page=2",
+    "next": "https://www.coches.com/coches-segunda-mano/bmw.htm?page=2",
     "page": 1,
     "per_page": 20,
-    "total_pages": null,
-    "total_results": 3807
+    "total_pages": 365,
+    "total_results": 7299
   }
 }
 ```
@@ -342,7 +369,7 @@ Example response from the API reference, abridged — real values depend on the 
 
 | Field | Type | Description |
 |---|---|---|
-| `results[]` | object[] |  |
+| `results[]` | object[] | Ads of the page: id, name, url, price, price_display, currency, financing_price, financing_price_display, location, make, model, version, year, mileage_km, mile |
 | `results[].id` | string |  |
 | `results[].url` | string |  |
 | `results[].fuel` | string |  |
@@ -362,10 +389,10 @@ Example response from the API reference, abridged — real values depend on the 
 | `results[].seller_type` | string |  |
 | `results[].transmission` | string |  |
 | `results[].price_display` | string |  |
-| `results[].financing_price` | integer |  |
+| `results[].financing_price` | null |  |
 | `results[].mileage_display` | string |  |
-| `results[].financing_price_display` | string |  |
-| `pagination` | object |  |
+| `results[].financing_price_display` | null |  |
+| `pagination` | object | page, per_page (ads returned), total_results and total_pages as announced by the site, and next, the URL of the following page or null. |
 | `pagination.next` | string |  |
 
 ## Code examples in other languages
@@ -395,7 +422,7 @@ Ready-to-run examples live in the [`examples/`](examples) folder. Each one reads
 - **No infrastructure** — no proxies, headless browsers or CAPTCHA solving to run yourself.
 - **Structured JSON** — stable, documented fields instead of brittle HTML selectors.
 - **Pay per request** — transparent credit cost per endpoint, failed requests are retried for you.
-- **One API key, hundreds of sources** — Coches.com plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library).
+- **One API key, hundreds of sources** — Coches.com plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=cochescom-scraper).
 - **Any language** — plain HTTPS + JSON, with examples for Python, TypeScript, cURL, PHP, C#, Go, Java, Ruby and Node.js.
 - **Run it over a list** — [Piloterr Dataflow](https://github.com/piloterr/dataflow) calls this API for every row of a CSV or a list, once or on a schedule, and returns the results as a file, an alert or a webhook.
 
@@ -411,7 +438,7 @@ No. Piloterr handles rendering, proxy rotation and retries on its side. You only
 
 ### How much does a request cost?
 
-Credits per call: `/v2/cochescom/ad` **200**, `/v2/cochescom/search` **200**. See the [Piloterr website](https://www.piloterr.com) for plans.
+Credits per call: `/v2/cochescom/ad` **200**, `/v2/cochescom/search` **200**. See the [Piloterr website](https://www.piloterr.com?utm_source=github&utm_medium=referral&utm_campaign=cochescom-scraper) for plans.
 
 ### What data does the Coches.com API return?
 
@@ -439,31 +466,31 @@ Use Piloterr from your own language with a typed client:
 
 ## Related scrapers
 
+- [Agriaffaires Scraper API](https://github.com/piloterr/agriaffaires-scraper)
+- [AllKeyShop Scraper API](https://github.com/piloterr/allkeyshop-scraper)
+- [Amber Scraper API](https://github.com/piloterr/amberstudent-scraper)
 - [Aqar Scraper API](https://github.com/piloterr/aqar-scraper)
-- [Automobile.tn Scraper API](https://github.com/piloterr/automobiletn-scraper)
-- [Autoplius Scraper API](https://github.com/piloterr/autoplius-scraper)
-- [AutoScout24 Scraper API](https://github.com/piloterr/autoscout24-scraper)
-- [Autotalli Scraper API](https://github.com/piloterr/autotalli-scraper)
-- [Autotrader Scraper API](https://github.com/piloterr/autotrader-scraper)
+- [Arabam Scraper API](https://github.com/piloterr/arabam-scraper)
+- [Artnet Scraper API](https://github.com/piloterr/artnet-scraper)
 - [All Piloterr scrapers on GitHub](https://github.com/piloterr)
 
 ## Support
 
 - 💬 Join the [Piloterr Discord](https://discord.gg/CFj3ph8aHU) to ask questions and share what you build.
-- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library).
-- 🔑 [Get your API key](https://app.piloterr.com).
+- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=cochescom-scraper).
+- 🔑 [Get your API key](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=cochescom-scraper).
 
 ---
 
 <p align="center">
-  <a href="https://www.piloterr.com">
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=cochescom-scraper">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="images/logo-dark.svg">
       <img src="images/logo.svg" alt="Piloterr" height="32">
     </picture>
   </a>
   <br>
-  <sub>Built by <a href="https://www.piloterr.com">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
+  <sub>Built by <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=cochescom-scraper">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
 </p>
 
 <sub>Coches.com is a trademark of its respective owner. This repository is not affiliated with or endorsed by Coches.com. Examples are released under the MIT license.</sub>
